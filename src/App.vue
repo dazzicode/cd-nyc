@@ -16,11 +16,11 @@ const TRIP_CONFIG = {
   originBoard: 'SAO',
   destinationCode: 'JFK',
   destinationCodeBoard: 'NYC',
-  displayDayMonth: '02 DE ABRIL',
-  displayDayMonthBoard: 'APRIL 02ND',
-  displayYear: '2027',
-  startDate: new Date('2026-12-28T13:00:00-03:00'),
-  targetDate: new Date('2027-04-02T22:30:00-03:00')
+  displayDayMonth: '30 DE DEZEMBRO',
+  displayDayMonthBoard: 'DECEMBER 30TH',
+  displayYear: '2026',
+  startDate: new Date('2026-01-17T20:00:00-03:00'),
+  targetDate: new Date('2026-12-30T23:00:00-03:00')
 } as const
 
 interface TimeRemaining {
@@ -251,6 +251,7 @@ onUnmounted(() => {
       <div class="subway-seal" aria-hidden="true">
         <span class="subway-bullet is-n">N</span>
         <span class="subway-bullet is-y">Y</span>
+        <span class="subway-bullet is-c">C</span>
       </div>
       <div class="header-meta">
         <span class="edition-tag">
@@ -671,6 +672,12 @@ onUnmounted(() => {
   box-shadow: 0 0 10px rgba(238, 53, 46, 0.35);
 }
 
+.subway-bullet.is-c {
+  background: #0039a6;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 57, 166, 0.45);
+}
+
 .header-meta {
   display: flex;
   flex-direction: column;
@@ -1040,14 +1047,14 @@ onUnmounted(() => {
   }
 
   .subway-seal {
-    padding: 5px 6px;
-    gap: 4px;
+    padding: 4px 5px;
+    gap: 3px;
   }
 
   .subway-bullet {
-    width: 20px;
-    height: 20px;
-    font-size: 11px;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
   }
 
   .header-meta {
