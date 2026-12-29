@@ -1,6 +1,6 @@
 # cd-nyc
 
-Contagem regressiva comemorativa para viagem a Nova York (`Vue 3 + TypeScript + Vite`) com estética **Midnight Manhattan & Art Déco**.
+Contagem regressiva comemorativa para viagem a Nova York (`Vue 3 + TypeScript + Vite`) com estética **Times Square Neon**.
 
 ## Configuração da viagem
 

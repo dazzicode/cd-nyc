@@ -9,10 +9,10 @@ import SplitFlapText from './components/SplitFlapText.vue'
 */
 const TRIP_CONFIG = {
   destinationLabel: 'NOVA YORK',
-  destinationBoard: 'NEW YORK CITY',
+  destinationBoard: 'TIMES SQUARE NYC',
   destinationMonogram: 'NY',
-  editionLabel: 'EDIÇÃO ART DÉCO',
-  editionBoard: 'MANHATTAN EXPRESS',
+  editionLabel: 'EDIÇÃO TIMES SQUARE',
+  editionBoard: 'BROADWAY · 42ND ST',
   originCode: 'GRU',
   originBoard: 'SAO',
   destinationCode: 'JFK',
@@ -31,7 +31,7 @@ interface TimeRemaining {
   seconds: number
 }
 
-interface CitySpark {
+interface NeonMote {
   id: number
   left: string
   size: string
@@ -39,6 +39,7 @@ interface CitySpark {
   delay: string
   drift: string
   opacity: number
+  tone: 'cyan' | 'magenta' | 'amber'
 }
 
 /*
@@ -63,16 +64,18 @@ function replayBoard(): void {
   boardCycle.value += 1
 }
 
-const SPARK_COUNT = 48
+const MOTE_COUNT = 52
+const TONES: NeonMote['tone'][] = ['cyan', 'magenta', 'cyan', 'amber', 'magenta']
 
-const citySparks: CitySpark[] = Array.from({ length: SPARK_COUNT }, (_, index) => {
-  const left = (((index + 0.5) / SPARK_COUNT) * 96 + ((index % 3) - 1) * 0.8).toFixed(1)
-  const size = 3 + ((index * 5) % 5)
-  const duration = 15 + ((index * 4) % 10)
-  const delay = -((index * 1.91) % duration)
-  const driftMagnitude = 16 + ((index * 9) % 24)
+const neonMotes: NeonMote[] = Array.from({ length: MOTE_COUNT }, (_, index) => {
+  const left = (((index + 0.5) / MOTE_COUNT) * 96 + ((index % 3) - 1) * 0.8).toFixed(1)
+  const size = 3 + ((index * 5) % 6)
+  const duration = 12 + ((index * 4) % 9)
+  const delay = -((index * 1.67) % duration)
+  const driftMagnitude = 18 + ((index * 9) % 28)
   const drift = `${index % 2 === 0 ? driftMagnitude : -driftMagnitude}px`
-  const opacity = Number((0.28 + ((index * 3) % 7) * 0.05).toFixed(2))
+  const opacity = Number((0.36 + ((index * 3) % 7) * 0.06).toFixed(2))
+  const tone = TONES[index % TONES.length] ?? 'cyan'
 
   return {
     id: index + 1,
@@ -81,7 +84,8 @@ const citySparks: CitySpark[] = Array.from({ length: SPARK_COUNT }, (_, index) =
     duration: `${duration}s`,
     delay: `${delay.toFixed(2)}s`,
     drift,
-    opacity
+    opacity,
+    tone
   }
 })
 
@@ -157,32 +161,33 @@ onUnmounted(() => {
 
 <template>
   <main class="page">
-    <!-- Camada atmosférica Midnight Manhattan & Art Déco -->
+    <!-- Camada atmosférica Times Square Neon -->
     <div class="backdrop" aria-hidden="true">
-      <div class="deco-pattern" />
-      <div class="manhattan-glow" />
-      <div class="amber-ambient" />
-      <div class="deco-frame" />
+      <div class="neon-grid" />
+      <div class="neon-halo" />
+      <div class="magenta-bloom" />
+      <div class="cyan-bloom" />
 
-      <!-- Luzes douradas de Manhattan flutuando -->
-      <div class="spark-field">
+      <!-- Luzes e partículas neon vibrantes -->
+      <div class="mote-field">
         <span
-          v-for="spark in citySparks"
-          :key="spark.id"
-          class="city-spark"
+          v-for="mote in neonMotes"
+          :key="mote.id"
+          class="neon-mote"
+          :class="`is-${mote.tone}`"
           :style="{
-            left: spark.left,
-            width: spark.size,
-            height: spark.size,
-            animationDuration: spark.duration,
-            animationDelay: spark.delay,
-            '--drift': spark.drift,
-            '--spark-opacity': spark.opacity
+            left: mote.left,
+            width: mote.size,
+            height: mote.size,
+            animationDuration: mote.duration,
+            animationDelay: mote.delay,
+            '--drift': mote.drift,
+            '--mote-opacity': mote.opacity
           }"
         />
       </div>
 
-      <!-- Silhueta minimalista do skyline de Manhattan no horizonte -->
+      <!-- Skyline neon de Midtown & Times Square -->
       <svg
         class="skyline-horizon"
         viewBox="0 0 1440 240"
@@ -190,53 +195,61 @@ onUnmounted(() => {
         fill="none"
       >
         <defs>
-          <linearGradient id="skylineStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#e6c269" stop-opacity="0" />
-            <stop offset="16%" stop-color="#e6c269" stop-opacity="0.5" />
-            <stop offset="35%" stop-color="#ffb703" stop-opacity="0.35" />
-            <stop offset="58%" stop-color="#e6c269" stop-opacity="0.92" />
-            <stop offset="72%" stop-color="#fff2cc" stop-opacity="0.85" />
-            <stop offset="88%" stop-color="#c89b3c" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="#c89b3c" stop-opacity="0" />
+          <linearGradient id="neonSkylineStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00f0ff" stop-opacity="0" />
+            <stop offset="16%" stop-color="#00f0ff" stop-opacity="0.85" />
+            <stop offset="38%" stop-color="#9d4edd" stop-opacity="0.55" />
+            <stop offset="58%" stop-color="#ff2a85" stop-opacity="0.95" />
+            <stop offset="76%" stop-color="#00f0ff" stop-opacity="0.95" />
+            <stop offset="92%" stop-color="#ff2a85" stop-opacity="0.5" />
+            <stop offset="100%" stop-color="#ff2a85" stop-opacity="0" />
           </linearGradient>
-          <linearGradient id="skylineFill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#131c33" stop-opacity="0.62" />
-            <stop offset="100%" stop-color="#06080f" stop-opacity="0" />
+          <linearGradient id="neonSkylineFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#190e36" stop-opacity="0.72" />
+            <stop offset="55%" stop-color="#0c081b" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#05040a" stop-opacity="0" />
           </linearGradient>
         </defs>
 
-        <!-- Massa preenchida do skyline (One WTC + Midtown + Empire State + Chrysler) -->
+        <!-- Massa do skyline (One WTC + Times Square + Empire State + Chrysler) -->
         <path
-          d="M0 226 L120 222 L120 198 L142 198 L142 174 L172 174 L172 152 L202 152 L202 170 L214 170 L224 68 L235 68 L235 22 L235 68 L246 68 L256 170 L268 170 L268 144 L302 144 L302 178 L334 178 L334 206 L446 206 L446 184 L476 184 L476 208 L646 208 L646 162 L686 162 L686 180 L702 180 L702 138 L748 138 L748 188 L776 188 L776 150 L794 150 L794 112 L808 112 L808 76 L816 76 L822 54 L822 18 L822 54 L828 76 L836 76 L836 112 L850 112 L850 150 L868 150 L868 190 L884 190 L884 148 L924 148 L924 184 L946 184 L946 150 L962 150 L962 118 L972 118 L978 96 L984 74 L984 40 L984 74 L990 96 L996 118 L1006 118 L1006 150 L1022 150 L1022 186 L1042 186 L1042 98 L1064 98 L1064 178 L1082 178 L1082 128 L1116 128 L1116 174 L1144 174 L1144 156 L1180 156 L1180 194 L1236 194 L1236 212 L1440 226 L1440 240 L0 240 Z"
-          fill="url(#skylineFill)"
+          d="M0 226 L120 222 L120 198 L142 198 L142 174 L172 174 L172 152 L202 152 L202 170 L214 170 L224 68 L235 68 L235 22 L235 68 L246 68 L256 170 L268 170 L268 144 L302 144 L302 178 L334 178 L334 206 L446 206 L446 184 L476 184 L476 208 L636 208 L636 164 L676 164 L676 144 L718 144 L718 112 L750 112 L750 186 L776 186 L776 150 L794 150 L794 112 L808 112 L808 76 L816 76 L822 54 L822 18 L822 54 L828 76 L836 76 L836 112 L850 112 L850 150 L868 150 L868 190 L886 190 L886 138 L928 138 L928 184 L948 184 L948 150 L964 150 L964 118 L974 118 L980 96 L986 74 L986 40 L986 74 L992 96 L998 118 L1008 118 L1008 150 L1024 150 L1024 186 L1042 186 L1042 98 L1066 98 L1066 178 L1084 178 L1084 128 L1118 128 L1118 174 L1146 174 L1146 156 L1182 156 L1182 194 L1236 194 L1236 212 L1440 226 L1440 240 L0 240 Z"
+          fill="url(#neonSkylineFill)"
         />
 
-        <!-- Contorno luminoso Art Déco -->
+        <!-- Painéis luminosos sutis inspirados nos telões da Times Square -->
+        <rect x="684" y="156" width="26" height="42" rx="2" fill="#ff2a85" opacity="0.22" />
+        <rect x="724" y="126" width="18" height="48" rx="2" fill="#00f0ff" opacity="0.2" />
+        <rect x="894" y="150" width="24" height="36" rx="2" fill="#00f0ff" opacity="0.22" />
+        <rect x="1089" y="142" width="22" height="34" rx="2" fill="#ff2a85" opacity="0.2" />
+        <rect x="274" y="156" width="20" height="32" rx="2" fill="#00f0ff" opacity="0.18" />
+
+        <!-- Contorno neon magenta/ciano -->
         <path
           class="skyline-ridge"
-          d="M0 226 L120 222 L120 198 L142 198 L142 174 L172 174 L172 152 L202 152 L202 170 L214 170 L224 68 L235 68 L235 22 L235 68 L246 68 L256 170 L268 170 L268 144 L302 144 L302 178 L334 178 L334 206 L446 206 L446 184 L476 184 L476 208 L646 208 L646 162 L686 162 L686 180 L702 180 L702 138 L748 138 L748 188 L776 188 L776 150 L794 150 L794 112 L808 112 L808 76 L816 76 L822 54 L822 18 L822 54 L828 76 L836 76 L836 112 L850 112 L850 150 L868 150 L868 190 L884 190 L884 148 L924 148 L924 184 L946 184 L946 150 L962 150 L962 118 L972 118 L978 96 L984 74 L984 40 L984 74 L990 96 L996 118 L1006 118 L1006 150 L1022 150 L1022 186 L1042 186 L1042 98 L1064 98 L1064 178 L1082 178 L1082 128 L1116 128 L1116 174 L1144 174 L1144 156 L1180 156 L1180 194 L1236 194 L1236 212 L1440 226"
-          stroke="url(#skylineStroke)"
-          stroke-width="1.5"
+          d="M0 226 L120 222 L120 198 L142 198 L142 174 L172 174 L172 152 L202 152 L202 170 L214 170 L224 68 L235 68 L235 22 L235 68 L246 68 L256 170 L268 170 L268 144 L302 144 L302 178 L334 178 L334 206 L446 206 L446 184 L476 184 L476 208 L636 208 L636 164 L676 164 L676 144 L718 144 L718 112 L750 112 L750 186 L776 186 L776 150 L794 150 L794 112 L808 112 L808 76 L816 76 L822 54 L822 18 L822 54 L828 76 L836 76 L836 112 L850 112 L850 150 L868 150 L868 190 L886 190 L886 138 L928 138 L928 184 L948 184 L948 150 L964 150 L964 118 L974 118 L980 96 L986 74 L986 40 L986 74 L992 96 L998 118 L1008 118 L1008 150 L1024 150 L1024 186 L1042 186 L1042 98 L1066 98 L1066 178 L1084 178 L1084 128 L1118 128 L1118 174 L1146 174 L1146 156 L1182 156 L1182 194 L1236 194 L1236 212 L1440 226"
+          stroke="url(#neonSkylineStroke)"
+          stroke-width="1.6"
           stroke-linecap="round"
           stroke-linejoin="round"
           vector-effect="non-scaling-stroke"
         />
 
-        <!-- Faróis sutis das torres icônicas -->
-        <circle cx="235" cy="22" r="2.2" fill="#fff2cc" opacity="0.7" />
-        <circle cx="822" cy="18" r="2.6" fill="#ffb703" opacity="0.9" />
-        <circle cx="984" cy="40" r="2.2" fill="#fff2cc" opacity="0.78" />
+        <!-- Faróis neon nas antenas -->
+        <circle cx="235" cy="22" r="2.6" fill="#00f0ff" opacity="0.95" />
+        <circle cx="822" cy="18" r="2.8" fill="#ff2a85" opacity="0.95" />
+        <circle cx="986" cy="40" r="2.4" fill="#00f0ff" opacity="0.9" />
       </svg>
     </div>
 
     <!-- Assinatura vertical editorial -->
     <aside class="editorial-rail" aria-hidden="true">
-      <span class="editorial-vertical">MANHATTAN · 40.7128° N</span>
+      <span class="editorial-vertical">TIMES SQUARE · 42ND ST · NYC</span>
     </aside>
 
     <!-- Cabeçalho comemorativo -->
     <header class="trip-header">
-      <div class="deco-seal" aria-hidden="true">
+      <div class="neon-seal" aria-hidden="true">
         <span>{{ TRIP_CONFIG.destinationMonogram }}</span>
       </div>
       <div class="header-meta">
@@ -361,8 +374,8 @@ onUnmounted(() => {
       <div class="date-block">
         <p v-if="isArrived" class="arrived-banner">
           <SplitFlapText
-            from="TOUCHDOWN IN MANHATTAN · NEW YORK"
-            to="CHEGOU O GRANDE DIA · WELCOME TO NYC"
+            from="BROADWAY LIGHTS · WELCOME TO NYC"
+            to="CHEGOU O GRANDE DIA · LIGHTS OF NYC"
             :delay="3900"
             :duration="1200"
             :cycle="boardCycle"
@@ -405,8 +418,8 @@ onUnmounted(() => {
         </span>
         <span class="endpoint-city">
           <SplitFlapText
-            from="MANHATTAN · NEW YORK"
-            to="MANHATTAN · NOVA YORK"
+            from="TIMES SQUARE · NEW YORK"
+            to="TIMES SQUARE · NOVA YORK"
             :delay="5150"
             :duration="1000"
             :cycle="boardCycle"
@@ -461,14 +474,14 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  color: var(--text-ivory);
+  color: var(--text-chalk);
   overflow: hidden;
   isolation: isolate;
 }
 
 /*
 |--------------------------------------------------------------------------
-| BACKDROP & ELEMENTOS MIDNIGHT MANHATTAN ART DÉCO
+| BACKDROP & ATMOSFERA TIMES SQUARE NEON
 |--------------------------------------------------------------------------
 */
 .backdrop {
@@ -477,67 +490,60 @@ onUnmounted(() => {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 42%, rgba(230, 194, 105, 0.13) 0%, rgba(230, 194, 105, 0.03) 36%, transparent 64%),
-    radial-gradient(circle at 82% 18%, rgba(255, 183, 3, 0.07) 0%, transparent 44%),
-    radial-gradient(circle at 18% 82%, rgba(24, 46, 94, 0.28) 0%, transparent 52%),
-    linear-gradient(180deg, #05070d 0%, #0b1121 56%, #06080f 100%);
+    radial-gradient(circle at 22% 24%, rgba(255, 42, 133, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 80% 22%, rgba(0, 240, 255, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 50% 52%, rgba(157, 78, 221, 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #040308 0%, #0b0618 54%, #05040a 100%);
 }
 
-/* Padrão geométrico Art Déco inspirado na coroa do Chrysler Building */
-.deco-pattern {
+/* Grade arquitetônica inspirada nos telões da Broadway */
+.neon-grid {
   position: absolute;
   inset: 0;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e6c269' stroke-width='0.75'%3E%3Cpath d='M0 80 A40 40 0 0 1 80 80'/%3E%3Cpath d='M10 80 A30 30 0 0 1 70 80'/%3E%3Cpath d='M20 80 A20 20 0 0 1 60 80'/%3E%3Cpath d='M-40 40 A40 40 0 0 1 40 40'/%3E%3Cpath d='M40 40 A40 40 0 0 1 120 40'/%3E%3Cline x1='40' y1='80' x2='40' y2='40'/%3E%3Cline x1='40' y1='80' x2='12' y2='52'/%3E%3Cline x1='40' y1='80' x2='68' y2='52'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 80px 80px;
-  mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.92) 12%, transparent 78%);
+  opacity: 0.065;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 42, 133, 0.35) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.92) 8%, transparent 78%);
 }
 
-/* Moldura sutil Art Déco com filetes dourados */
-.deco-frame {
-  position: absolute;
-  inset: 14px;
-  border: 1px solid rgba(230, 194, 105, 0.08);
-  pointer-events: none;
-}
-
-.deco-frame::before,
-.deco-frame::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border: 1px solid rgba(230, 194, 105, 0.045);
-  pointer-events: none;
-}
-
-/* Brilho dourado de Manhattan atrás do número */
-.manhattan-glow {
+/* Aura dual ciano/magenta atrás do contador */
+.neon-halo {
   position: absolute;
   top: 44%;
   left: 50%;
-  width: clamp(270px, 44vw, 540px);
-  height: clamp(270px, 44vw, 540px);
+  width: clamp(280px, 46vw, 560px);
+  height: clamp(280px, 46vw, 560px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(230, 194, 105, 0.2) 0%,
-    rgba(255, 183, 3, 0.07) 46%,
-    transparent 72%
-  );
-  filter: blur(20px);
-  animation: beaconBreathe 7s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 38% 44%, rgba(0, 240, 255, 0.22) 0%, transparent 56%),
+    radial-gradient(circle at 64% 56%, rgba(255, 42, 133, 0.22) 0%, transparent 58%);
+  filter: blur(24px);
+  animation: neonPulse 6s ease-in-out infinite;
 }
 
-.amber-ambient {
+.magenta-bloom {
   position: absolute;
   top: 14%;
-  right: 12%;
+  left: 10%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 42, 133, 0.14) 0%, transparent 70%);
+  filter: blur(36px);
+}
+
+.cyan-bloom {
+  position: absolute;
+  top: 16%;
+  right: 10%;
   width: 280px;
   height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 183, 3, 0.08) 0%, transparent 70%);
-  filter: blur(32px);
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.13) 0%, transparent 70%);
+  filter: blur(36px);
 }
 
 .skyline-horizon {
@@ -552,26 +558,39 @@ onUnmounted(() => {
 
 .skyline-ridge {
   filter:
-    drop-shadow(0 0 6px rgba(255, 242, 204, 0.65))
-    drop-shadow(0 0 16px rgba(230, 194, 105, 0.6))
-    drop-shadow(0 0 28px rgba(255, 183, 3, 0.32));
+    drop-shadow(0 0 6px rgba(0, 240, 255, 0.7))
+    drop-shadow(0 0 18px rgba(255, 42, 133, 0.65))
+    drop-shadow(0 0 32px rgba(157, 78, 221, 0.35));
 }
 
-/* Luzes douradas da cidade flutuantes */
-.spark-field {
+/* Partículas neon flutuando na noite de Manhattan */
+.mote-field {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.city-spark {
+.neon-mote {
   position: absolute;
   bottom: -24px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff6d6 0%, #e6c269 55%, rgba(255, 183, 3, 0) 100%);
-  opacity: var(--spark-opacity, 0.45);
-  box-shadow: 0 0 10px rgba(230, 194, 105, 0.45);
-  animation: cityLightsRise linear infinite;
+  opacity: var(--mote-opacity, 0.5);
+  animation: neonFloat linear infinite;
+}
+
+.neon-mote.is-cyan {
+  background: radial-gradient(circle, #e8fcff 0%, #00f0ff 60%, transparent 100%);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+}
+
+.neon-mote.is-magenta {
+  background: radial-gradient(circle, #ffe6f2 0%, #ff2a85 60%, transparent 100%);
+  box-shadow: 0 0 12px rgba(255, 42, 133, 0.75);
+}
+
+.neon-mote.is-amber {
+  background: radial-gradient(circle, #fff8dc 0%, #ffd166 60%, transparent 100%);
+  box-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
 }
 
 /*
@@ -585,15 +604,16 @@ onUnmounted(() => {
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  opacity: 0.24;
+  opacity: 0.34;
 }
 
 .editorial-vertical {
   writing-mode: vertical-rl;
-  font-family: 'Cinzel', serif;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  letter-spacing: 0.4em;
-  color: var(--accent-gold);
+  letter-spacing: 0.38em;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
 }
 
 /*
@@ -612,24 +632,23 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-.deco-seal {
-  position: relative;
+.neon-seal {
   width: 38px;
   height: 38px;
-  border-radius: 4px;
-  border: 1.5px solid rgba(230, 194, 105, 0.85);
-  background: linear-gradient(135deg, rgba(230, 194, 105, 0.16) 0%, rgba(200, 155, 60, 0.06) 100%);
+  border-radius: 8px;
+  border: 1.5px solid rgba(0, 240, 255, 0.85);
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.14) 0%, rgba(255, 42, 133, 0.16) 100%);
   box-shadow:
-    0 0 20px rgba(230, 194, 105, 0.22),
-    inset 0 0 0 3px rgba(6, 8, 15, 0.7),
-    inset 0 0 0 4px rgba(230, 194, 105, 0.35);
+    0 0 16px rgba(0, 240, 255, 0.32),
+    0 0 26px rgba(255, 42, 133, 0.22);
   display: grid;
   place-items: center;
-  font-family: 'Cinzel', serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--accent-gold);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-chalk);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
   flex-shrink: 0;
 }
 
@@ -645,15 +664,16 @@ onUnmounted(() => {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.24em;
-  color: var(--accent-gold);
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
 }
 
 .destination-title {
-  font-family: 'Cinzel', 'Outfit', serif;
+  font-family: 'Syne', 'Outfit', sans-serif;
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: var(--text-ivory);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text-chalk);
 }
 
 .route-pill {
@@ -662,31 +682,37 @@ onUnmounted(() => {
   gap: 10px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(230, 194, 105, 0.18);
+  background: rgba(13, 7, 28, 0.68);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
   backdrop-filter: blur(12px);
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.14em;
-  color: var(--text-steel);
+  color: var(--text-mist);
   cursor: pointer;
   transition:
     border-color 0.2s ease,
+    box-shadow 0.2s ease,
     background-color 0.2s ease;
 }
 
 .route-pill:hover {
-  background: rgba(230, 194, 105, 0.09);
-  border-color: rgba(230, 194, 105, 0.5);
+  background: rgba(255, 42, 133, 0.12);
+  border-color: rgba(255, 42, 133, 0.72);
+  box-shadow:
+    0 0 16px rgba(255, 42, 133, 0.3),
+    0 0 24px rgba(0, 240, 255, 0.2);
 }
 
 .route-arrow {
-  color: var(--accent-amber);
+  color: var(--neon-magenta);
+  text-shadow: 0 0 10px rgba(255, 42, 133, 0.85);
 }
 
 .route-target {
-  color: var(--text-ivory);
+  color: var(--text-chalk);
 }
 
 /*
@@ -711,31 +737,34 @@ onUnmounted(() => {
 .days {
   font-family: 'Outfit', sans-serif;
   font-size: clamp(114px, 19vw, 224px);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 0.86;
   letter-spacing: -0.055em;
   padding-inline: 0.1em;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #ffffff 16%, #f6f1e7 62%, #e6c269 100%);
+  background: linear-gradient(180deg, #ffffff 14%, #d6fbff 56%, #ff5ca8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 12px 36px rgba(230, 194, 105, 0.24));
+  filter:
+    drop-shadow(0 0 24px rgba(0, 240, 255, 0.28))
+    drop-shadow(0 12px 38px rgba(255, 42, 133, 0.32));
 }
 
 .days-label {
   margin-top: 20px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.42em;
   padding-left: 0.42em;
-  color: var(--accent-gold);
+  color: var(--neon-cyan);
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.65);
   text-transform: uppercase;
 }
 
 /*
 |--------------------------------------------------------------------------
-| RELÓGIO GLASSMORPHIC ART DÉCO
+| RELÓGIO GLASSMORPHIC NEON
 |--------------------------------------------------------------------------
 */
 .time-card {
@@ -744,12 +773,13 @@ onUnmounted(() => {
   gap: 10px;
   margin-top: 38px;
   padding: 16px 28px;
-  border-radius: 16px;
-  background: rgba(12, 18, 34, 0.62);
-  border: 1px solid rgba(230, 194, 105, 0.22);
+  border-radius: 18px;
+  background: rgba(13, 7, 28, 0.66);
+  border: 1px solid rgba(0, 240, 255, 0.28);
   box-shadow:
-    0 20px 45px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(230, 194, 105, 0.22);
+    0 20px 48px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(255, 42, 133, 0.16),
+    inset 0 1px 0 rgba(0, 240, 255, 0.3);
   backdrop-filter: blur(18px);
 }
 
@@ -766,7 +796,8 @@ onUnmounted(() => {
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--text-ivory);
+  color: var(--text-chalk);
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.22);
 }
 
 .time-caption {
@@ -774,7 +805,7 @@ onUnmounted(() => {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   letter-spacing: 0.24em;
-  color: var(--text-steel);
+  color: var(--text-mist);
 }
 
 .separator {
@@ -782,8 +813,10 @@ onUnmounted(() => {
   font-size: clamp(24px, 3.5vw, 38px);
   font-weight: 400;
   line-height: 1;
-  color: var(--accent-amber);
-  text-shadow: 0 0 14px rgba(255, 183, 3, 0.65);
+  color: var(--neon-magenta);
+  text-shadow:
+    0 0 10px rgba(255, 42, 133, 0.9),
+    0 0 20px rgba(255, 42, 133, 0.55);
 }
 
 /*
@@ -804,31 +837,36 @@ onUnmounted(() => {
   font-weight: 500;
   letter-spacing: 0.26em;
   padding-left: 0.26em;
-  color: var(--text-ivory);
+  color: var(--text-chalk);
 }
 
 .date-dot {
   margin: 0 4px;
-  color: var(--accent-amber);
+  color: var(--neon-magenta);
+  text-shadow: 0 0 10px rgba(255, 42, 133, 0.8);
 }
 
 .date-year {
-  color: var(--accent-gold);
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
 }
 
 .arrived-banner {
-  font-family: 'Cinzel', serif;
+  font-family: 'Syne', sans-serif;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--accent-gold);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--neon-cyan);
+  text-shadow:
+    0 0 12px rgba(0, 240, 255, 0.7),
+    0 0 24px rgba(255, 42, 133, 0.5);
 }
 
 .journey-percent {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   letter-spacing: 0.2em;
-  color: var(--text-steel);
+  color: var(--text-mist);
 }
 
 /*
@@ -852,18 +890,21 @@ onUnmounted(() => {
   font-family: 'JetBrains Mono', monospace;
   font-size: 15px;
   letter-spacing: 0.2em;
-  color: var(--text-steel);
+  color: var(--text-mist);
 }
 
 .endpoint-city {
-  font-family: 'Cinzel', serif;
-  font-size: 13px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.26em;
-  color: rgba(246, 241, 231, 0.62);
+  color: rgba(247, 244, 255, 0.72);
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
 }
 
 .endpoint-dest {
-  color: var(--accent-gold);
+  color: var(--neon-magenta);
+  text-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
 }
 
 .progress-container {
@@ -879,7 +920,7 @@ onUnmounted(() => {
   right: 0;
   height: 2px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   transform: translateY(-50%);
 }
 
@@ -887,12 +928,12 @@ onUnmounted(() => {
   position: absolute;
   top: 50%;
   left: 0;
-  height: 2px;
+  height: 2.5px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #c89b3c 0%, #e6c269 55%, #fff2cc 100%);
+  background: linear-gradient(90deg, #ff2a85 0%, #9d4edd 50%, #00f0ff 100%);
   box-shadow:
-    0 0 12px rgba(230, 194, 105, 0.75),
-    0 0 26px rgba(255, 183, 3, 0.45);
+    0 0 12px rgba(255, 42, 133, 0.85),
+    0 0 24px rgba(0, 240, 255, 0.65);
   transform: translateY(-50%);
   transition: width 1s linear;
 }
@@ -905,10 +946,10 @@ onUnmounted(() => {
   height: 24px;
   display: grid;
   place-items: center;
-  color: #fff6d6;
+  color: #e8fcff;
   filter:
-    drop-shadow(0 0 8px rgba(255, 242, 204, 0.95))
-    drop-shadow(0 0 18px rgba(230, 194, 105, 0.85));
+    drop-shadow(0 0 8px rgba(0, 240, 255, 0.95))
+    drop-shadow(0 0 18px rgba(255, 42, 133, 0.9));
   transition: left 1s linear;
 }
 
@@ -937,31 +978,31 @@ onUnmounted(() => {
   transform: translateY(-8px);
 }
 
-@keyframes beaconBreathe {
+@keyframes neonPulse {
   0%,
   100% {
     transform: translate(-50%, -50%) scale(1);
-    opacity: 0.88;
+    opacity: 0.85;
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.06);
+    transform: translate(-50%, -50%) scale(1.08);
     opacity: 1;
   }
 }
 
-@keyframes cityLightsRise {
+@keyframes neonFloat {
   0% {
     transform: translate3d(0, 10vh, 0) scale(0.85);
     opacity: 0;
   }
   15% {
-    opacity: var(--spark-opacity, 0.45);
+    opacity: var(--mote-opacity, 0.5);
   }
   85% {
-    opacity: var(--spark-opacity, 0.45);
+    opacity: var(--mote-opacity, 0.5);
   }
   100% {
-    transform: translate3d(var(--drift, 20px), -108vh, 0) scale(1.1);
+    transform: translate3d(var(--drift, 20px), -108vh, 0) scale(1.15);
     opacity: 0;
   }
 }
@@ -972,10 +1013,6 @@ onUnmounted(() => {
 |--------------------------------------------------------------------------
 */
 @media (max-width: 640px) {
-  .deco-frame {
-    inset: 8px;
-  }
-
   .trip-header {
     top: 20px;
     left: 20px;
@@ -983,10 +1020,10 @@ onUnmounted(() => {
     gap: 10px;
   }
 
-  .deco-seal {
+  .neon-seal {
     width: 34px;
     height: 34px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .header-meta {
@@ -1000,7 +1037,7 @@ onUnmounted(() => {
 
   .destination-title {
     font-size: 13px;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
   }
 
   .route-pill {
@@ -1061,12 +1098,12 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .manhattan-glow,
-  .city-spark {
+  .neon-halo,
+  .neon-mote {
     animation: none;
   }
 
-  .city-spark {
+  .neon-mote {
     display: none;
   }
 }
