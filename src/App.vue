@@ -63,7 +63,7 @@ const showFireworks = computed(() => isArrived.value || isEasterEggActive.value)
 
 const EASTER_EGG_CLICKS = 3
 const EASTER_EGG_WINDOW_MS = 900
-const EASTER_EGG_DURATION_MS = 60_000
+const EASTER_EGG_DURATION_MS = 30_000
 
 let intervalId: ReturnType<typeof setInterval> | null = null
 let sealClickCount = 0
