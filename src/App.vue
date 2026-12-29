@@ -9,10 +9,9 @@ import SplitFlapText from './components/SplitFlapText.vue'
 */
 const TRIP_CONFIG = {
   destinationLabel: 'NOVA YORK',
-  destinationBoard: 'TIMES SQUARE NYC',
-  destinationMonogram: 'NY',
-  editionLabel: 'EDIÇÃO TIMES SQUARE',
-  editionBoard: 'BROADWAY · 42ND ST',
+  destinationBoard: 'NEW YORK CITY',
+  editionLabel: 'EDIÇÃO NYC SUBWAY',
+  editionBoard: 'MTA EXPRESS SERVICE',
   originCode: 'GRU',
   originBoard: 'SAO',
   destinationCode: 'JFK',
@@ -31,16 +30,23 @@ interface TimeRemaining {
   seconds: number
 }
 
-interface NeonMote {
+interface ExpressStreak {
   id: number
-  left: string
-  size: string
+  top: string
+  width: string
   duration: string
   delay: string
-  drift: string
   opacity: number
-  tone: 'cyan' | 'magenta' | 'amber'
+  line: 'yellow' | 'blue' | 'red'
 }
+
+const SUBWAY_BULLETS = [
+  { code: 'N', color: '#fccc0a', textColor: '#08090b' },
+  { code: 'Y', color: '#ee352e', textColor: '#ffffff' },
+  { code: 'C', color: '#0039a6', textColor: '#ffffff' }
+] as const
+
+const ROUTE_STOPS = [0, 25, 50, 75, 100] as const
 
 /*
 |--------------------------------------------------------------------------
@@ -64,28 +70,25 @@ function replayBoard(): void {
   boardCycle.value += 1
 }
 
-const MOTE_COUNT = 52
-const TONES: NeonMote['tone'][] = ['cyan', 'magenta', 'cyan', 'amber', 'magenta']
+const STREAK_COUNT = 18
+const STREAK_LINES: ExpressStreak['line'][] = ['yellow', 'blue', 'red', 'yellow', 'blue']
 
-const neonMotes: NeonMote[] = Array.from({ length: MOTE_COUNT }, (_, index) => {
-  const left = (((index + 0.5) / MOTE_COUNT) * 96 + ((index % 3) - 1) * 0.8).toFixed(1)
-  const size = 3 + ((index * 5) % 6)
-  const duration = 12 + ((index * 4) % 9)
-  const delay = -((index * 1.67) % duration)
-  const driftMagnitude = 18 + ((index * 9) % 28)
-  const drift = `${index % 2 === 0 ? driftMagnitude : -driftMagnitude}px`
-  const opacity = Number((0.36 + ((index * 3) % 7) * 0.06).toFixed(2))
-  const tone = TONES[index % TONES.length] ?? 'cyan'
+const expressStreaks: ExpressStreak[] = Array.from({ length: STREAK_COUNT }, (_, index) => {
+  const top = (14 + ((index * 19) % 74)).toFixed(1)
+  const width = 46 + ((index * 23) % 86)
+  const duration = 6 + ((index * 3) % 7)
+  const delay = -((index * 1.43) % duration)
+  const opacity = Number((0.18 + ((index * 2) % 5) * 0.05).toFixed(2))
+  const line = STREAK_LINES[index % STREAK_LINES.length] ?? 'yellow'
 
   return {
     id: index + 1,
-    left: `${left}%`,
-    size: `${size}px`,
+    top: `${top}%`,
+    width: `${width}px`,
     duration: `${duration}s`,
     delay: `${delay.toFixed(2)}s`,
-    drift,
     opacity,
-    tone
+    line
   }
 })
 
@@ -161,123 +164,135 @@ onUnmounted(() => {
 
 <template>
   <main class="page">
-    <!-- Camada atmosférica Times Square Neon -->
+    <!-- Camada atmosférica NYC Subway & Urbano -->
     <div class="backdrop" aria-hidden="true">
-      <div class="neon-grid" />
-      <div class="neon-halo" />
-      <div class="magenta-bloom" />
-      <div class="cyan-bloom" />
+      <div class="tile-grid" />
+      <div class="station-halo" />
+      <div class="express-blue-glow" />
 
-      <!-- Luzes e partículas neon vibrantes -->
-      <div class="mote-field">
+      <!-- Faixas de luz de trens expressos passando -->
+      <div class="streak-field">
         <span
-          v-for="mote in neonMotes"
-          :key="mote.id"
-          class="neon-mote"
-          :class="`is-${mote.tone}`"
+          v-for="streak in expressStreaks"
+          :key="streak.id"
+          class="express-streak"
+          :class="`is-${streak.line}`"
           :style="{
-            left: mote.left,
-            width: mote.size,
-            height: mote.size,
-            animationDuration: mote.duration,
-            animationDelay: mote.delay,
-            '--drift': mote.drift,
-            '--mote-opacity': mote.opacity
+            top: streak.top,
+            width: streak.width,
+            animationDuration: streak.duration,
+            animationDelay: streak.delay,
+            '--streak-opacity': streak.opacity
           }"
         />
       </div>
 
-      <!-- Skyline neon de Midtown & Times Square -->
+      <!-- Silhueta urbana + estrutura elevada do metrô de Nova York -->
       <svg
-        class="skyline-horizon"
+        class="subway-horizon"
         viewBox="0 0 1440 240"
         preserveAspectRatio="none"
         fill="none"
       >
         <defs>
-          <linearGradient id="neonSkylineStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#00f0ff" stop-opacity="0" />
-            <stop offset="16%" stop-color="#00f0ff" stop-opacity="0.85" />
-            <stop offset="38%" stop-color="#9d4edd" stop-opacity="0.55" />
-            <stop offset="58%" stop-color="#ff2a85" stop-opacity="0.95" />
-            <stop offset="76%" stop-color="#00f0ff" stop-opacity="0.95" />
-            <stop offset="92%" stop-color="#ff2a85" stop-opacity="0.5" />
-            <stop offset="100%" stop-color="#ff2a85" stop-opacity="0" />
+          <linearGradient id="subwayStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2b7cff" stop-opacity="0" />
+            <stop offset="18%" stop-color="#2b7cff" stop-opacity="0.7" />
+            <stop offset="45%" stop-color="#f8f9fa" stop-opacity="0.5" />
+            <stop offset="68%" stop-color="#fccc0a" stop-opacity="0.88" />
+            <stop offset="86%" stop-color="#ee352e" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#ee352e" stop-opacity="0" />
           </linearGradient>
-          <linearGradient id="neonSkylineFill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#190e36" stop-opacity="0.72" />
-            <stop offset="55%" stop-color="#0c081b" stop-opacity="0.55" />
-            <stop offset="100%" stop-color="#05040a" stop-opacity="0" />
+          <linearGradient id="subwayFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#171b22" stop-opacity="0.68" />
+            <stop offset="100%" stop-color="#08090b" stop-opacity="0" />
           </linearGradient>
         </defs>
 
-        <!-- Massa do skyline (One WTC + Times Square + Empire State + Chrysler) -->
+        <!-- Skyline + treliças da ponte/viaduto elevado -->
         <path
-          d="M0 226 L120 222 L120 198 L142 198 L142 174 L172 174 L172 152 L202 152 L202 170 L214 170 L224 68 L235 68 L235 22 L235 68 L246 68 L256 170 L268 170 L268 144 L302 144 L302 178 L334 178 L334 206 L446 206 L446 184 L476 184 L476 208 L636 208 L636 164 L676 164 L676 144 L718 144 L718 112 L750 112 L750 186 L776 186 L776 150 L794 150 L794 112 L808 112 L808 76 L816 76 L822 54 L822 18 L822 54 L828 76 L836 76 L836 112 L850 112 L850 150 L868 150 L868 190 L886 190 L886 138 L928 138 L928 184 L948 184 L948 150 L964 150 L964 118 L974 118 L980 96 L986 74 L986 40 L986 74 L992 96 L998 118 L1008 118 L1008 150 L1024 150 L1024 186 L1042 186 L1042 98 L1066 98 L1066 178 L1084 178 L1084 128 L1118 128 L1118 174 L1146 174 L1146 156 L1182 156 L1182 194 L1236 194 L1236 212 L1440 226 L1440 240 L0 240 Z"
-          fill="url(#neonSkylineFill)"
+          d="M0 220 L130 220 L130 194 L165 194 L165 162 L198 162 L198 176 L216 176 L224 74 L235 74 L235 28 L235 74 L246 74 L254 176 L274 176 L274 148 L314 148 L314 186 L354 186 L354 202 L510 202 L510 184 L548 184 L548 206 L678 206 L678 164 L722 164 L722 138 L762 138 L762 184 L784 184 L784 150 L800 150 L800 112 L814 112 L814 78 L822 56 L822 20 L822 56 L830 78 L830 112 L844 112 L844 150 L860 150 L860 188 L888 188 L888 144 L932 144 L932 184 L952 184 L952 148 L968 148 L968 116 L978 116 L984 94 L990 74 L990 42 L990 74 L996 94 L1002 116 L1012 116 L1012 148 L1028 148 L1028 190 L1060 190 L1060 120 L1094 120 L1094 176 L1132 176 L1132 158 L1176 158 L1176 196 L1248 196 L1248 214 L1440 220 L1440 240 L0 240 Z"
+          fill="url(#subwayFill)"
         />
 
-        <!-- Painéis luminosos sutis inspirados nos telões da Times Square -->
-        <rect x="684" y="156" width="26" height="42" rx="2" fill="#ff2a85" opacity="0.22" />
-        <rect x="724" y="126" width="18" height="48" rx="2" fill="#00f0ff" opacity="0.2" />
-        <rect x="894" y="150" width="24" height="36" rx="2" fill="#00f0ff" opacity="0.22" />
-        <rect x="1089" y="142" width="22" height="34" rx="2" fill="#ff2a85" opacity="0.2" />
-        <rect x="274" y="156" width="20" height="32" rx="2" fill="#00f0ff" opacity="0.18" />
-
-        <!-- Contorno neon magenta/ciano -->
         <path
           class="skyline-ridge"
-          d="M0 226 L120 222 L120 198 L142 198 L142 174 L172 174 L172 152 L202 152 L202 170 L214 170 L224 68 L235 68 L235 22 L235 68 L246 68 L256 170 L268 170 L268 144 L302 144 L302 178 L334 178 L334 206 L446 206 L446 184 L476 184 L476 208 L636 208 L636 164 L676 164 L676 144 L718 144 L718 112 L750 112 L750 186 L776 186 L776 150 L794 150 L794 112 L808 112 L808 76 L816 76 L822 54 L822 18 L822 54 L828 76 L836 76 L836 112 L850 112 L850 150 L868 150 L868 190 L886 190 L886 138 L928 138 L928 184 L948 184 L948 150 L964 150 L964 118 L974 118 L980 96 L986 74 L986 40 L986 74 L992 96 L998 118 L1008 118 L1008 150 L1024 150 L1024 186 L1042 186 L1042 98 L1066 98 L1066 178 L1084 178 L1084 128 L1118 128 L1118 174 L1146 174 L1146 156 L1182 156 L1182 194 L1236 194 L1236 212 L1440 226"
-          stroke="url(#neonSkylineStroke)"
-          stroke-width="1.6"
+          d="M0 220 L130 220 L130 194 L165 194 L165 162 L198 162 L198 176 L216 176 L224 74 L235 74 L235 28 L235 74 L246 74 L254 176 L274 176 L274 148 L314 148 L314 186 L354 186 L354 202 L510 202 L510 184 L548 184 L548 206 L678 206 L678 164 L722 164 L722 138 L762 138 L762 184 L784 184 L784 150 L800 150 L800 112 L814 112 L814 78 L822 56 L822 20 L822 56 L830 78 L830 112 L844 112 L844 150 L860 150 L860 188 L888 188 L888 144 L932 144 L932 184 L952 184 L952 148 L968 148 L968 116 L978 116 L984 94 L990 74 L990 42 L990 74 L996 94 L1002 116 L1012 116 L1012 148 L1028 148 L1028 190 L1060 190 L1060 120 L1094 120 L1094 176 L1132 176 L1132 158 L1176 158 L1176 196 L1248 196 L1248 214 L1440 220"
+          stroke="url(#subwayStroke)"
+          stroke-width="1.5"
           stroke-linecap="round"
           stroke-linejoin="round"
           vector-effect="non-scaling-stroke"
         />
 
-        <!-- Faróis neon nas antenas -->
-        <circle cx="235" cy="22" r="2.6" fill="#00f0ff" opacity="0.95" />
-        <circle cx="822" cy="18" r="2.8" fill="#ff2a85" opacity="0.95" />
-        <circle cx="986" cy="40" r="2.4" fill="#00f0ff" opacity="0.9" />
+        <!-- Trilho expresso sutil na base -->
+        <line x1="0" y1="226" x2="1440" y2="226" stroke="#f8f9fa" stroke-opacity="0.14" stroke-width="1" />
+        <line
+          x1="0"
+          y1="230"
+          x2="1440"
+          y2="230"
+          stroke="#fccc0a"
+          stroke-opacity="0.22"
+          stroke-width="1"
+          stroke-dasharray="10 14"
+        />
+
+        <!-- Semáforos de sinalização de via -->
+        <circle cx="235" cy="28" r="2.2" fill="#2b7cff" opacity="0.9" />
+        <circle cx="822" cy="20" r="2.5" fill="#fccc0a" opacity="0.95" />
+        <circle cx="990" cy="42" r="2.2" fill="#ee352e" opacity="0.88" />
       </svg>
     </div>
 
-    <!-- Assinatura vertical editorial -->
+    <!-- Assinatura vertical de estação -->
     <aside class="editorial-rail" aria-hidden="true">
-      <span class="editorial-vertical">TIMES SQUARE · 42ND ST · NYC</span>
+      <span class="editorial-vertical">EXPRESS TRACK · JFK AIRTRAIN · NYC</span>
     </aside>
 
-    <!-- Cabeçalho comemorativo -->
+    <!-- Cabeçalho estilo placa de estação MTA -->
     <header class="trip-header">
-      <div class="neon-seal" aria-hidden="true">
-        <span>{{ TRIP_CONFIG.destinationMonogram }}</span>
+      <div class="station-sign">
+        <div class="subway-bullets" aria-hidden="true">
+          <span
+            v-for="bullet in SUBWAY_BULLETS"
+            :key="bullet.code"
+            class="subway-bullet"
+            :style="{ backgroundColor: bullet.color, color: bullet.textColor }"
+          >
+            {{ bullet.code }}
+          </span>
+        </div>
+
+        <div class="header-meta">
+          <span class="edition-tag">
+            <SplitFlapText
+              :from="TRIP_CONFIG.editionBoard"
+              :to="TRIP_CONFIG.editionLabel"
+              :delay="1400"
+              :duration="1100"
+              :cycle="boardCycle"
+            />
+          </span>
+          <span class="destination-title">
+            <SplitFlapText
+              :from="TRIP_CONFIG.destinationBoard"
+              :to="TRIP_CONFIG.destinationLabel"
+              :delay="1850"
+              :duration="950"
+              :cycle="boardCycle"
+            />
+          </span>
+        </div>
       </div>
-      <div class="header-meta">
-        <span class="edition-tag">
-          <SplitFlapText
-            :from="TRIP_CONFIG.editionBoard"
-            :to="TRIP_CONFIG.editionLabel"
-            :delay="1400"
-            :duration="1100"
-            :cycle="boardCycle"
-          />
-        </span>
-        <span class="destination-title">
-          <SplitFlapText
-            :from="TRIP_CONFIG.destinationBoard"
-            :to="TRIP_CONFIG.destinationLabel"
-            :delay="1850"
-            :duration="950"
-            :cycle="boardCycle"
-          />
-        </span>
-      </div>
+
       <button
         type="button"
         class="route-pill"
-        title="Repetir transição do painel de embarque"
+        title="Repetir transição do painel da estação"
         @click="replayBoard"
       >
+        <span class="pill-dot" aria-hidden="true">A</span>
         <span>
           <SplitFlapText
             :from="TRIP_CONFIG.originBoard"
@@ -320,7 +335,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Relógio tabular -->
+      <!-- Relógio estilo placa preta MTA com barra branca superior -->
       <div class="time-card">
         <div class="time-unit">
           <span class="time-digits">{{ formattedHours }}</span>
@@ -370,12 +385,12 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Data alvo e status comemorativo -->
+      <!-- Data alvo e status da estação -->
       <div class="date-block">
         <p v-if="isArrived" class="arrived-banner">
           <SplitFlapText
-            from="BROADWAY LIGHTS · WELCOME TO NYC"
-            to="CHEGOU O GRANDE DIA · LIGHTS OF NYC"
+            from="NEXT STOP: MANHATTAN · NYC"
+            to="CHEGOU O GRANDE DIA · NEXT STOP NYC"
             :delay="3900"
             :duration="1200"
             :cycle="boardCycle"
@@ -394,7 +409,7 @@ onUnmounted(() => {
         </p>
         <p class="journey-percent">
           <SplitFlapText
-            :from="`${formattedProgress}% TO JFK TOUCHDOWN`"
+            :from="`${formattedProgress}% TO JFK TERMINAL`"
             :to="`${formattedProgress}% DA JORNADA CONCLUÍDA`"
             :delay="4450"
             :duration="1300"
@@ -404,7 +419,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- Barra de progresso da rota aérea -->
+    <!-- Barra de progresso estilo mapa de linha MTA -->
     <footer class="flight-progress">
       <div class="flight-endpoints">
         <span class="endpoint-code">
@@ -417,9 +432,12 @@ onUnmounted(() => {
           />
         </span>
         <span class="endpoint-city">
+          <span class="line-swatch is-yellow" aria-hidden="true" />
+          <span class="line-swatch is-red" aria-hidden="true" />
+          <span class="line-swatch is-blue" aria-hidden="true" />
           <SplitFlapText
-            from="TIMES SQUARE · NEW YORK"
-            to="TIMES SQUARE · NOVA YORK"
+            from="EXPRESS · NEW YORK"
+            to="EXPRESS · NOVA YORK"
             :delay="5150"
             :duration="1000"
             :cycle="boardCycle"
@@ -441,6 +459,14 @@ onUnmounted(() => {
         <div
           class="progress-fill"
           :style="{ width: `${progress}%` }"
+        />
+        <span
+          v-for="stop in ROUTE_STOPS"
+          :key="stop"
+          class="station-stop"
+          :class="{ 'is-passed': progress >= stop }"
+          :style="{ left: `${stop}%` }"
+          aria-hidden="true"
         />
         <div
           class="plane"
@@ -474,14 +500,14 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  color: var(--text-chalk);
+  color: var(--text-sign);
   overflow: hidden;
   isolation: isolate;
 }
 
 /*
 |--------------------------------------------------------------------------
-| BACKDROP & ATMOSFERA TIMES SQUARE NEON
+| BACKDROP & ELEMENTOS NYC SUBWAY
 |--------------------------------------------------------------------------
 */
 .backdrop {
@@ -490,112 +516,101 @@ onUnmounted(() => {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 22% 24%, rgba(255, 42, 133, 0.16) 0%, transparent 48%),
-    radial-gradient(circle at 80% 22%, rgba(0, 240, 255, 0.14) 0%, transparent 46%),
-    radial-gradient(circle at 50% 52%, rgba(157, 78, 221, 0.12) 0%, transparent 60%),
-    linear-gradient(180deg, #040308 0%, #0b0618 54%, #05040a 100%);
+    radial-gradient(circle at 50% 42%, rgba(252, 204, 10, 0.09) 0%, transparent 54%),
+    radial-gradient(circle at 18% 78%, rgba(0, 57, 166, 0.24) 0%, transparent 52%),
+    radial-gradient(circle at 84% 20%, rgba(238, 53, 46, 0.1) 0%, transparent 44%),
+    linear-gradient(180deg, #07080a 0%, #0f1218 55%, #07080a 100%);
 }
 
-/* Grade arquitetônica inspirada nos telões da Broadway */
-.neon-grid {
+/* Azulejo clássico retangular de estação de metrô de NY */
+.tile-grid {
   position: absolute;
   inset: 0;
-  opacity: 0.065;
-  background-image:
-    linear-gradient(to right, rgba(0, 240, 255, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 42, 133, 0.35) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.92) 8%, transparent 78%);
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%23f8f9fa' stroke-width='0.8'%3E%3Crect x='0' y='0' width='64' height='16'/%3E%3Crect x='-32' y='16' width='64' height='16'/%3E%3Crect x='32' y='16' width='64' height='16'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 32px;
+  mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.92) 10%, transparent 78%);
 }
 
-/* Aura dual ciano/magenta atrás do contador */
-.neon-halo {
+.station-halo {
   position: absolute;
   top: 44%;
   left: 50%;
-  width: clamp(280px, 46vw, 560px);
-  height: clamp(280px, 46vw, 560px);
+  width: clamp(260px, 42vw, 520px);
+  height: clamp(260px, 42vw, 520px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 38% 44%, rgba(0, 240, 255, 0.22) 0%, transparent 56%),
-    radial-gradient(circle at 64% 56%, rgba(255, 42, 133, 0.22) 0%, transparent 58%);
-  filter: blur(24px);
-  animation: neonPulse 6s ease-in-out infinite;
+  background: radial-gradient(
+    circle,
+    rgba(252, 204, 10, 0.14) 0%,
+    rgba(43, 124, 255, 0.08) 46%,
+    transparent 72%
+  );
+  filter: blur(22px);
+  animation: signalBreathe 7s ease-in-out infinite;
 }
 
-.magenta-bloom {
+.express-blue-glow {
   position: absolute;
   top: 14%;
-  left: 10%;
+  left: 12%;
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 42, 133, 0.14) 0%, transparent 70%);
-  filter: blur(36px);
+  background: radial-gradient(circle, rgba(43, 124, 255, 0.12) 0%, transparent 70%);
+  filter: blur(32px);
 }
 
-.cyan-bloom {
-  position: absolute;
-  top: 16%;
-  right: 10%;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 240, 255, 0.13) 0%, transparent 70%);
-  filter: blur(36px);
-}
-
-.skyline-horizon {
+.subway-horizon {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(135px, 23vh, 230px);
+  height: clamp(130px, 22vh, 224px);
   overflow: visible;
 }
 
 .skyline-ridge {
   filter:
-    drop-shadow(0 0 6px rgba(0, 240, 255, 0.7))
-    drop-shadow(0 0 18px rgba(255, 42, 133, 0.65))
-    drop-shadow(0 0 32px rgba(157, 78, 221, 0.35));
+    drop-shadow(0 0 6px rgba(43, 124, 255, 0.45))
+    drop-shadow(0 0 16px rgba(252, 204, 10, 0.38));
 }
 
-/* Partículas neon flutuando na noite de Manhattan */
-.mote-field {
+/* Rastro horizontal de trens expressos */
+.streak-field {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.neon-mote {
+.express-streak {
   position: absolute;
-  bottom: -24px;
-  border-radius: 50%;
-  opacity: var(--mote-opacity, 0.5);
-  animation: neonFloat linear infinite;
+  left: -140px;
+  height: 2px;
+  border-radius: 999px;
+  opacity: var(--streak-opacity, 0.25);
+  animation: expressPass linear infinite;
 }
 
-.neon-mote.is-cyan {
-  background: radial-gradient(circle, #e8fcff 0%, #00f0ff 60%, transparent 100%);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+.express-streak.is-yellow {
+  background: linear-gradient(90deg, transparent 0%, #fccc0a 65%, #ffffff 100%);
+  box-shadow: 0 0 10px rgba(252, 204, 10, 0.55);
 }
 
-.neon-mote.is-magenta {
-  background: radial-gradient(circle, #ffe6f2 0%, #ff2a85 60%, transparent 100%);
-  box-shadow: 0 0 12px rgba(255, 42, 133, 0.75);
+.express-streak.is-blue {
+  background: linear-gradient(90deg, transparent 0%, #2b7cff 65%, #dbeafe 100%);
+  box-shadow: 0 0 10px rgba(43, 124, 255, 0.55);
 }
 
-.neon-mote.is-amber {
-  background: radial-gradient(circle, #fff8dc 0%, #ffd166 60%, transparent 100%);
-  box-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
+.express-streak.is-red {
+  background: linear-gradient(90deg, transparent 0%, #ee352e 65%, #ffd6d4 100%);
+  box-shadow: 0 0 10px rgba(238, 53, 46, 0.55);
 }
 
 /*
 |--------------------------------------------------------------------------
-| ASSINATURA VERTICAL EDITORIAL
+| ASSINATURA VERTICAL DA PLATAFORMA
 |--------------------------------------------------------------------------
 */
 .editorial-rail {
@@ -604,26 +619,26 @@ onUnmounted(() => {
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  opacity: 0.34;
+  opacity: 0.32;
 }
 
 .editorial-vertical {
   writing-mode: vertical-rl;
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  letter-spacing: 0.38em;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+  font-weight: 500;
+  letter-spacing: 0.36em;
+  color: var(--text-sign);
 }
 
 /*
 |--------------------------------------------------------------------------
-| CABEÇALHO COMEMORATIVO
+| CABEÇALHO ESTILO PLACA DE ESTAÇÃO MTA
 |--------------------------------------------------------------------------
 */
 .trip-header {
   position: fixed;
-  top: 28px;
+  top: 26px;
   left: 40px;
   right: 40px;
   display: flex;
@@ -632,87 +647,104 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-.neon-seal {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  border: 1.5px solid rgba(0, 240, 255, 0.85);
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.14) 0%, rgba(255, 42, 133, 0.16) 100%);
-  box-shadow:
-    0 0 16px rgba(0, 240, 255, 0.32),
-    0 0 26px rgba(255, 42, 133, 0.22);
+.station-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px 8px 10px;
+  background: rgba(14, 16, 20, 0.88);
+  border: 1px solid rgba(248, 249, 250, 0.14);
+  border-top: 2.5px solid var(--text-sign);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(10px);
+}
+
+.subway-bullets {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.subway-bullet {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--text-chalk);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
-  flex-shrink: 0;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .header-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-right: auto;
 }
 
 .edition-tag {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.24em;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+  letter-spacing: 0.2em;
+  color: var(--mta-yellow);
 }
 
 .destination-title {
-  font-family: 'Syne', 'Outfit', sans-serif;
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--text-chalk);
+  letter-spacing: 0.14em;
+  color: var(--text-sign);
 }
 
 .route-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 14px;
+  gap: 9px;
+  padding: 7px 14px 7px 9px;
   border-radius: 999px;
-  background: rgba(13, 7, 28, 0.68);
-  border: 1px solid rgba(0, 240, 255, 0.28);
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+  background: rgba(14, 16, 20, 0.85);
+  border: 1px solid rgba(248, 249, 250, 0.18);
   backdrop-filter: blur(12px);
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--text-mist);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-steel);
   cursor: pointer;
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease,
     background-color 0.2s ease;
 }
 
 .route-pill:hover {
-  background: rgba(255, 42, 133, 0.12);
-  border-color: rgba(255, 42, 133, 0.72);
-  box-shadow:
-    0 0 16px rgba(255, 42, 133, 0.3),
-    0 0 24px rgba(0, 240, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(252, 204, 10, 0.72);
+}
+
+.pill-dot {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--mta-blue);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .route-arrow {
-  color: var(--neon-magenta);
-  text-shadow: 0 0 10px rgba(255, 42, 133, 0.85);
+  color: var(--mta-yellow);
 }
 
 .route-target {
-  color: var(--text-chalk);
+  color: var(--text-sign);
 }
 
 /*
@@ -735,36 +767,33 @@ onUnmounted(() => {
 }
 
 .days {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
   font-size: clamp(114px, 19vw, 224px);
   font-weight: 800;
   line-height: 0.86;
   letter-spacing: -0.055em;
   padding-inline: 0.1em;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #ffffff 14%, #d6fbff 56%, #ff5ca8 100%);
+  background: linear-gradient(180deg, #ffffff 28%, #e2e6ee 74%, #fccc0a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter:
-    drop-shadow(0 0 24px rgba(0, 240, 255, 0.28))
-    drop-shadow(0 12px 38px rgba(255, 42, 133, 0.32));
+  filter: drop-shadow(0 12px 32px rgba(0, 57, 166, 0.35));
 }
 
 .days-label {
   margin-top: 20px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.42em;
   padding-left: 0.42em;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 14px rgba(0, 240, 255, 0.65);
+  color: var(--mta-yellow);
   text-transform: uppercase;
 }
 
 /*
 |--------------------------------------------------------------------------
-| RELÓGIO GLASSMORPHIC NEON
+| PAINEL HORÁRIO ESTILO PLACA MTA
 |--------------------------------------------------------------------------
 */
 .time-card {
@@ -773,14 +802,12 @@ onUnmounted(() => {
   gap: 10px;
   margin-top: 38px;
   padding: 16px 28px;
-  border-radius: 18px;
-  background: rgba(13, 7, 28, 0.66);
-  border: 1px solid rgba(0, 240, 255, 0.28);
-  box-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.6),
-    0 0 26px rgba(255, 42, 133, 0.16),
-    inset 0 1px 0 rgba(0, 240, 255, 0.3);
-  backdrop-filter: blur(18px);
+  border-radius: 6px;
+  background: rgba(14, 16, 20, 0.88);
+  border: 1px solid rgba(248, 249, 250, 0.14);
+  border-top: 3px solid var(--text-sign);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(16px);
 }
 
 .time-unit {
@@ -793,11 +820,10 @@ onUnmounted(() => {
 .time-digits {
   font-family: 'JetBrains Mono', monospace;
   font-size: clamp(26px, 3.8vw, 42px);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--text-chalk);
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.22);
+  color: var(--text-sign);
 }
 
 .time-caption {
@@ -805,18 +831,16 @@ onUnmounted(() => {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   letter-spacing: 0.24em;
-  color: var(--text-mist);
+  color: var(--text-steel);
 }
 
 .separator {
   font-family: 'JetBrains Mono', monospace;
   font-size: clamp(24px, 3.5vw, 38px);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
-  color: var(--neon-magenta);
-  text-shadow:
-    0 0 10px rgba(255, 42, 133, 0.9),
-    0 0 20px rgba(255, 42, 133, 0.55);
+  color: var(--mta-yellow);
+  text-shadow: 0 0 12px rgba(252, 204, 10, 0.55);
 }
 
 /*
@@ -834,44 +858,38 @@ onUnmounted(() => {
 
 .date-text {
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.26em;
-  padding-left: 0.26em;
-  color: var(--text-chalk);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: var(--text-sign);
 }
 
 .date-dot {
   margin: 0 4px;
-  color: var(--neon-magenta);
-  text-shadow: 0 0 10px rgba(255, 42, 133, 0.8);
+  color: var(--mta-red);
 }
 
 .date-year {
-  color: var(--neon-cyan);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+  color: var(--mta-yellow);
 }
 
 .arrived-banner {
-  font-family: 'Syne', sans-serif;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--neon-cyan);
-  text-shadow:
-    0 0 12px rgba(0, 240, 255, 0.7),
-    0 0 24px rgba(255, 42, 133, 0.5);
+  letter-spacing: 0.2em;
+  color: var(--mta-yellow);
 }
 
 .journey-percent {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   letter-spacing: 0.2em;
-  color: var(--text-mist);
+  color: var(--text-steel);
 }
 
 /*
 |--------------------------------------------------------------------------
-| BARRA DE PROGRESSO DO VOO
+| BARRA DE PROGRESSO ESTILO MAPA DE LINHA MTA
 |--------------------------------------------------------------------------
 */
 .flight-progress {
@@ -889,22 +907,43 @@ onUnmounted(() => {
   margin-bottom: 6px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 15px;
+  font-weight: 600;
   letter-spacing: 0.2em;
-  color: var(--text-mist);
+  color: var(--text-steel);
 }
 
 .endpoint-city {
-  font-family: 'Syne', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.26em;
-  color: rgba(247, 244, 255, 0.72);
-  text-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+  letter-spacing: 0.24em;
+  color: rgba(248, 249, 250, 0.78);
+}
+
+.line-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.line-swatch.is-yellow {
+  background: var(--mta-yellow);
+}
+
+.line-swatch.is-red {
+  background: var(--mta-red);
+}
+
+.line-swatch.is-blue {
+  background: var(--mta-blue-bright);
 }
 
 .endpoint-dest {
-  color: var(--neon-magenta);
-  text-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
+  color: var(--mta-yellow);
 }
 
 .progress-container {
@@ -918,9 +957,9 @@ onUnmounted(() => {
   top: 50%;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(248, 249, 250, 0.16);
   transform: translateY(-50%);
 }
 
@@ -928,14 +967,33 @@ onUnmounted(() => {
   position: absolute;
   top: 50%;
   left: 0;
-  height: 2.5px;
+  height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ff2a85 0%, #9d4edd 50%, #00f0ff 100%);
+  background: linear-gradient(90deg, #0039a6 0%, #2b7cff 55%, #fccc0a 100%);
   box-shadow:
-    0 0 12px rgba(255, 42, 133, 0.85),
-    0 0 24px rgba(0, 240, 255, 0.65);
+    0 0 10px rgba(43, 124, 255, 0.65),
+    0 0 20px rgba(252, 204, 10, 0.38);
   transform: translateY(-50%);
   transition: width 1s linear;
+}
+
+.station-stop {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #08090b;
+  border: 2px solid rgba(248, 249, 250, 0.4);
+  transform: translate(-50%, -50%);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.station-stop.is-passed {
+  background: #f8f9fa;
+  border-color: var(--mta-yellow);
 }
 
 .plane {
@@ -946,10 +1004,10 @@ onUnmounted(() => {
   height: 24px;
   display: grid;
   place-items: center;
-  color: #e8fcff;
+  color: #ffffff;
   filter:
-    drop-shadow(0 0 8px rgba(0, 240, 255, 0.95))
-    drop-shadow(0 0 18px rgba(255, 42, 133, 0.9));
+    drop-shadow(0 0 8px rgba(252, 204, 10, 0.85))
+    drop-shadow(0 0 16px rgba(43, 124, 255, 0.75));
   transition: left 1s linear;
 }
 
@@ -978,32 +1036,24 @@ onUnmounted(() => {
   transform: translateY(-8px);
 }
 
-@keyframes neonPulse {
+@keyframes signalBreathe {
   0%,
   100% {
     transform: translate(-50%, -50%) scale(1);
-    opacity: 0.85;
+    opacity: 0.86;
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.08);
+    transform: translate(-50%, -50%) scale(1.06);
     opacity: 1;
   }
 }
 
-@keyframes neonFloat {
+@keyframes expressPass {
   0% {
-    transform: translate3d(0, 10vh, 0) scale(0.85);
-    opacity: 0;
-  }
-  15% {
-    opacity: var(--mote-opacity, 0.5);
-  }
-  85% {
-    opacity: var(--mote-opacity, 0.5);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translate3d(var(--drift, 20px), -108vh, 0) scale(1.15);
-    opacity: 0;
+    transform: translate3d(calc(100vw + 280px), 0, 0);
   }
 }
 
@@ -1014,16 +1064,26 @@ onUnmounted(() => {
 */
 @media (max-width: 640px) {
   .trip-header {
-    top: 20px;
-    left: 20px;
-    right: 20px;
-    gap: 10px;
+    top: 18px;
+    left: 16px;
+    right: 16px;
+    gap: 8px;
   }
 
-  .neon-seal {
-    width: 34px;
-    height: 34px;
-    font-size: 12px;
+  .station-sign {
+    gap: 8px;
+    padding: 6px 10px 6px 8px;
+    min-width: 0;
+  }
+
+  .subway-bullets {
+    gap: 3px;
+  }
+
+  .subway-bullet {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
   }
 
   .header-meta {
@@ -1032,20 +1092,26 @@ onUnmounted(() => {
 
   .edition-tag {
     font-size: 8px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
   }
 
   .destination-title {
-    font-size: 13px;
-    letter-spacing: 0.16em;
+    font-size: 12px;
+    letter-spacing: 0.12em;
   }
 
   .route-pill {
-    padding: 5px 9px;
+    padding: 5px 9px 5px 6px;
     font-size: 9px;
     letter-spacing: 0.06em;
     gap: 5px;
     flex-shrink: 0;
+  }
+
+  .pill-dot {
+    width: 15px;
+    height: 15px;
+    font-size: 9px;
   }
 
   .editorial-rail {
@@ -1065,7 +1131,6 @@ onUnmounted(() => {
     margin-top: 28px;
     padding: 12px 18px;
     gap: 6px;
-    border-radius: 14px;
   }
 
   .date-block {
@@ -1098,12 +1163,12 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .neon-halo,
-  .neon-mote {
+  .station-halo,
+  .express-streak {
     animation: none;
   }
 
-  .neon-mote {
+  .express-streak {
     display: none;
   }
 }

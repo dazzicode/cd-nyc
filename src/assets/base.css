@@ -7,14 +7,15 @@
 }
 
 :root {
-  --bg-midnight: #05040a;
-  --bg-theater: #0d071c;
-  --text-chalk: #f7f4ff;
-  --text-mist: #9aa0bc;
-  --neon-magenta: #ff2a85;
-  --neon-cyan: #00f0ff;
-  --neon-violet: #9d4edd;
-  --neon-amber: #ffd166;
+  --bg-tunnel: #08090b;
+  --bg-sign: #0e1014;
+  --text-sign: #f8f9fa;
+  --text-steel: #949ba8;
+  --mta-yellow: #fccc0a;
+  --mta-red: #ee352e;
+  --mta-blue: #0039a6;
+  --mta-blue-bright: #2b7cff;
+  --mta-green: #00933c;
 }
 
 html,
@@ -22,14 +23,14 @@ body,
 #app {
   width: 100%;
   height: 100%;
-  background-color: var(--bg-midnight);
-  color: var(--text-chalk);
+  background-color: var(--bg-tunnel);
+  color: var(--text-sign);
 }
 
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

@@ -1,6 +1,6 @@
 # cd-nyc
 
-Contagem regressiva comemorativa para viagem a Nova York (`Vue 3 + TypeScript + Vite`) com estética **Times Square Neon**.
+Contagem regressiva comemorativa para viagem a Nova York (`Vue 3 + TypeScript + Vite`) com estética **NYC Subway (MTA)**.
 
 ## Configuração da viagem
 

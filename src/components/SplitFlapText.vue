@@ -20,7 +20,7 @@ interface FlapCell {
   flapping: boolean
 }
 
-const FLAP_WHEEL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·✦⚡★'
+const FLAP_WHEEL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·●▶■'
 
 const cells = ref<FlapCell[]>([])
 const isSettled = ref(false)
@@ -179,16 +179,12 @@ onUnmounted(() => {
 }
 
 .flap-char.is-flapping {
-  color: #e8fcff;
+  color: #fccc0a;
   text-shadow:
-    0 0 8px rgba(0, 240, 255, 0.9),
-    0 0 18px rgba(255, 42, 133, 0.75);
-  background: linear-gradient(
-    180deg,
-    rgba(0, 240, 255, 0.16) 0%,
-    rgba(255, 42, 133, 0.16) 100%
-  );
-  border-radius: 3px;
+    0 0 10px rgba(252, 204, 10, 0.7),
+    0 0 16px rgba(252, 204, 10, 0.35);
+  background: rgba(252, 204, 10, 0.14);
+  border-radius: 2px;
   padding: 0 1px;
   transform: perspective(180px) rotateX(-24deg) scaleY(0.92);
 }
@@ -200,6 +196,6 @@ onUnmounted(() => {
   right: 0;
   top: 50%;
   height: 1px;
-  background: rgba(5, 4, 10, 0.8);
+  background: rgba(8, 9, 11, 0.85);
 }
 </style>
