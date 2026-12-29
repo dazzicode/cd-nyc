@@ -37,11 +37,11 @@ interface Particle {
 const PALETTE = [
   '#00f0ff', // Times Square cyan
   '#ff2a85', // Broadway magenta
+  '#8be9ff', // Montréal ice blue
+  '#ff3b5c', // Maple red
+  '#eef7ff', // Winter snow white
   '#ffd166', // Marquee gold
-  '#9d4edd', // Neon violet
-  '#fff6d6', // Warm champagne white
-  '#ff6b6b', // Coral flash
-  '#4dffb8' // Electric mint
+  '#9d4edd' // Neon violet
 ] as const
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)

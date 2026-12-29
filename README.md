@@ -48,6 +48,6 @@ No repositório, acesse **Settings → Pages** e confirme que **Source** está c
 
 
 ```
-VERSION: 0.0.2-nyc
+VERSION: 1.1.17-nyc
 ```
 

@@ -10,11 +10,17 @@
   --bg-midnight: #05040a;
   --bg-theater: #0d071c;
   --text-chalk: #f7f4ff;
-  --text-mist: #9aa0bc;
+  --text-mist: #a3aec6;
   --neon-magenta: #ff2a85;
   --neon-cyan: #00f0ff;
   --neon-violet: #9d4edd;
   --neon-amber: #ffd166;
+  --mtl-ice: #8be9ff;
+  --mtl-snow: #eef7ff;
+  --mtl-maple: #ff3b5c;
+  --stm-green: #009e49;
+  --stm-orange: #ef8122;
+  --stm-blue: #0082c8;
 }
 
 html,
