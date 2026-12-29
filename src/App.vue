@@ -10,7 +10,6 @@ import SplitFlapText from './components/SplitFlapText.vue'
 const TRIP_CONFIG = {
   destinationLabel: 'NOVA YORK',
   destinationBoard: 'TIMES SQUARE NYC',
-  destinationMonogram: 'NY',
   editionLabel: 'EDIÇÃO TIMES SQUARE',
   editionBoard: 'BROADWAY · 42ND ST',
   originCode: 'GRU',
@@ -249,8 +248,9 @@ onUnmounted(() => {
 
     <!-- Cabeçalho comemorativo -->
     <header class="trip-header">
-      <div class="neon-seal" aria-hidden="true">
-        <span>{{ TRIP_CONFIG.destinationMonogram }}</span>
+      <div class="subway-seal" aria-hidden="true">
+        <span class="subway-bullet is-n">N</span>
+        <span class="subway-bullet is-y">Y</span>
       </div>
       <div class="header-meta">
         <span class="edition-tag">
@@ -632,24 +632,43 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-.neon-seal {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  border: 1.5px solid rgba(0, 240, 255, 0.85);
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.14) 0%, rgba(255, 42, 133, 0.16) 100%);
+.subway-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(8, 9, 14, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 2.5px solid #f8f9fa;
   box-shadow:
-    0 0 16px rgba(0, 240, 255, 0.32),
-    0 0 26px rgba(255, 42, 133, 0.22);
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(0, 240, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.subway-bullet {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'Outfit', Arial, sans-serif;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--text-chalk);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
-  flex-shrink: 0;
+  line-height: 1;
+}
+
+.subway-bullet.is-n {
+  background: #fccc0a;
+  color: #08090b;
+  box-shadow: 0 0 10px rgba(252, 204, 10, 0.35);
+}
+
+.subway-bullet.is-y {
+  background: #ee352e;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(238, 53, 46, 0.35);
 }
 
 .header-meta {
@@ -1020,10 +1039,15 @@ onUnmounted(() => {
     gap: 10px;
   }
 
-  .neon-seal {
-    width: 34px;
-    height: 34px;
-    font-size: 12px;
+  .subway-seal {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+
+  .subway-bullet {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
   }
 
   .header-meta {
