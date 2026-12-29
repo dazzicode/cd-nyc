@@ -1,14 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#08090b" />
-  <circle cx="32" cy="32" r="24" fill="#0039a6" />
+  <defs>
+    <linearGradient id="splitBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0618" />
+      <stop offset="100%" stop-color="#08111f" />
+    </linearGradient>
+    <clipPath id="leftHalf">
+      <rect x="0" y="0" width="32" height="64" />
+    </clipPath>
+    <clipPath id="rightHalf">
+      <rect x="32" y="0" width="32" height="64" />
+    </clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#splitBg)" />
+  <circle cx="32" cy="32" r="24" fill="#0039a6" clip-path="url(#leftHalf)" />
+  <circle cx="32" cy="32" r="24" fill="#c81e3f" clip-path="url(#rightHalf)" />
+  <line x1="32" y1="8" x2="32" y2="56" stroke="#eef7ff" stroke-opacity="0.45" stroke-width="1.2" />
   <text
-    x="32"
-    y="39"
+    x="21"
+    y="37"
     text-anchor="middle"
     font-family="Helvetica, Arial, sans-serif"
-    font-size="22"
-    font-weight="700"
-    letter-spacing="-0.5"
+    font-size="14"
+    font-weight="800"
     fill="#ffffff"
   >NY</text>
+  <text
+    x="44"
+    y="37"
+    text-anchor="middle"
+    font-family="Helvetica, Arial, sans-serif"
+    font-size="15"
+    font-weight="800"
+    fill="#eef7ff"
+  >M</text>
 </svg>
