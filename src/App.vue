@@ -700,7 +700,7 @@ onUnmounted(() => {
     0 6px 20px rgba(0, 0, 0, 0.55),
     0 0 18px rgba(0, 240, 255, 0.16);
   flex-shrink: 0;
-  cursor: pointer;
+  cursor: default;
   transition: transform 0.12s ease;
 }
 
