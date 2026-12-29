@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import SplitFlapText from './components/SplitFlapText.vue'
+import FireworksCanvas from './components/FireworksCanvas.vue'
 
 /*
 |--------------------------------------------------------------------------
@@ -55,12 +56,51 @@ const timeRemaining = ref<TimeRemaining>({
 
 const progress = ref(0)
 const isArrived = ref(false)
+const isEasterEggActive = ref(false)
 const boardCycle = ref(0)
 
+const showFireworks = computed(() => isArrived.value || isEasterEggActive.value)
+
+const EASTER_EGG_CLICKS = 3
+const EASTER_EGG_WINDOW_MS = 900
+const EASTER_EGG_DURATION_MS = 60_000
+
 let intervalId: ReturnType<typeof setInterval> | null = null
+let sealClickCount = 0
+let sealResetTimer: ReturnType<typeof setTimeout> | null = null
+let easterEggTimer: ReturnType<typeof setTimeout> | null = null
 
 function replayBoard(): void {
   boardCycle.value += 1
+}
+
+function handleSealClick(): void {
+  if (sealResetTimer !== null) {
+    clearTimeout(sealResetTimer)
+    sealResetTimer = null
+  }
+
+  sealClickCount += 1
+
+  if (sealClickCount >= EASTER_EGG_CLICKS) {
+    sealClickCount = 0
+    isEasterEggActive.value = true
+
+    if (easterEggTimer !== null) {
+      clearTimeout(easterEggTimer)
+    }
+
+    easterEggTimer = setTimeout(() => {
+      isEasterEggActive.value = false
+      easterEggTimer = null
+    }, EASTER_EGG_DURATION_MS)
+    return
+  }
+
+  sealResetTimer = setTimeout(() => {
+    sealClickCount = 0
+    sealResetTimer = null
+  }, EASTER_EGG_WINDOW_MS)
 }
 
 const MOTE_COUNT = 52
@@ -155,6 +195,12 @@ onUnmounted(() => {
   if (intervalId !== null) {
     clearInterval(intervalId)
   }
+  if (sealResetTimer !== null) {
+    clearTimeout(sealResetTimer)
+  }
+  if (easterEggTimer !== null) {
+    clearTimeout(easterEggTimer)
+  }
 })
 </script>
 
@@ -185,6 +231,9 @@ onUnmounted(() => {
           }"
         />
       </div>
+
+      <!-- Fogos de artifício atrás do skyline quando o countdown zerar -->
+      <FireworksCanvas :active="showFireworks" />
 
       <!-- Skyline neon de Midtown & Times Square -->
       <svg
@@ -248,11 +297,16 @@ onUnmounted(() => {
 
     <!-- Cabeçalho comemorativo -->
     <header class="trip-header">
-      <div class="subway-seal" aria-hidden="true">
-        <span class="subway-bullet is-n">N</span>
-        <span class="subway-bullet is-y">Y</span>
-        <span class="subway-bullet is-c">C</span>
-      </div>
+      <button
+        type="button"
+        class="subway-seal"
+        aria-label="Emblema NYC"
+        @click="handleSealClick"
+      >
+        <span class="subway-bullet is-n" aria-hidden="true">N</span>
+        <span class="subway-bullet is-y" aria-hidden="true">Y</span>
+        <span class="subway-bullet is-c" aria-hidden="true">C</span>
+      </button>
       <div class="header-meta">
         <span class="edition-tag">
           <SplitFlapText
@@ -646,6 +700,12 @@ onUnmounted(() => {
     0 6px 20px rgba(0, 0, 0, 0.55),
     0 0 18px rgba(0, 240, 255, 0.16);
   flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.subway-seal:active {
+  transform: scale(0.95);
 }
 
 .subway-bullet {
