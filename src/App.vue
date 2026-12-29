@@ -299,9 +299,6 @@ onUnmounted(() => {
         </span>
       </div>
 
-      <!-- Fogos de artifício atrás do skyline quando o countdown zerar -->
-      <FireworksCanvas :active="showFireworks" />
-
       <!-- Skyline híbrido: Manhattan (esq) → Ponte → Montréal (dir) -->
       <svg
         class="skyline-horizon"
@@ -320,10 +317,10 @@ onUnmounted(() => {
             <stop offset="93%" stop-color="#ff3b5c" stop-opacity="0.72" />
             <stop offset="100%" stop-color="#ff3b5c" stop-opacity="0" />
           </linearGradient>
-          <linearGradient id="hybridSkylineFill" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#200d38" stop-opacity="0.72" />
-            <stop offset="52%" stop-color="#0d1024" stop-opacity="0.62" />
-            <stop offset="100%" stop-color="#0a1626" stop-opacity="0.68" />
+          <linearGradient id="hybridSkylineFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#191032" stop-opacity="0.62" />
+            <stop offset="55%" stop-color="#0c1022" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#060914" stop-opacity="0" />
           </linearGradient>
         </defs>
 
@@ -375,7 +372,7 @@ onUnmounted(() => {
 
         <!-- Torre inclinada do Stade Olympique -->
         <g stroke="#ff3b5c" stroke-opacity="0.72" stroke-width="1.8" stroke-linecap="round">
-          <path d="M1376 162 L1346 72 L1356 68 L1390 156" fill="#180d22" fill-opacity="0.75" />
+          <path d="M1376 162 L1346 72 L1356 68 L1390 156" fill="#180d22" fill-opacity="0.45" />
           <line x1="1352" y1="80" x2="1322" y2="178" stroke="#8be9ff" stroke-opacity="0.4" stroke-width="0.9" />
           <line x1="1354" y1="84" x2="1334" y2="176" stroke="#8be9ff" stroke-opacity="0.35" stroke-width="0.9" />
           <line x1="1358" y1="92" x2="1346" y2="172" stroke="#8be9ff" stroke-opacity="0.35" stroke-width="0.9" />
@@ -407,6 +404,9 @@ onUnmounted(() => {
         <circle cx="1236" cy="90" r="2.4" fill="#eef7ff" opacity="0.95" />
         <circle cx="1351" cy="70" r="2.6" fill="#ff3b5c" opacity="0.95" />
       </svg>
+
+      <!-- Fogos de artifício sobre o horizonte (atrás do countdown e interface) -->
+      <FireworksCanvas :active="showFireworks" />
     </div>
 
     <!-- Assinatura vertical editorial -->
